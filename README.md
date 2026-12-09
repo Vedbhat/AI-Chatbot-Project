@@ -55,6 +55,8 @@ OPENROUTER_MODEL=
 
 Do not share or commit your API key. The `.env` file is listed in `.gitignore`. You can also copy `.env.example` to `.env` if needed.
 
+`.env.example` is a blank template only; the app does not load it. Never put your real API key in that file. For a deployed app, add the key in Streamlit Community Cloud under **App settings → Secrets** instead of relying on your local `.env`.
+
 `OPENROUTER_MODEL` is optional. When it is blank, the app selects the first model returned by OpenRouter's current model list. To choose a default, copy a model ID shown in the app into this setting. On startup, the app checks that the configured model is currently available and uses an available model if it is not.
 
 ## Run the application

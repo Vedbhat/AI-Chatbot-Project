@@ -31,7 +31,10 @@ def get_available_models(api_key: str) -> list[str]:
 def api_error_message(error: Exception) -> str:
     """Turn common OpenRouter errors into messages that are useful to users."""
     if isinstance(error, AuthenticationError):
-        return "The OpenRouter API key was rejected. Check OPENROUTER_API_KEY in your .env file."
+        return (
+            "The OpenRouter API key was rejected. Check OPENROUTER_API_KEY in your "
+            "local .env file or Streamlit Cloud Secrets."
+        )
     if isinstance(error, RateLimitError):
         return "OpenRouter rate limit reached. Wait a little and try again."
     if isinstance(error, APIConnectionError):
@@ -52,6 +55,18 @@ def api_error_message(error: Exception) -> str:
     return "An unexpected OpenRouter error occurred. Please try again."
 
 
+def get_setting(name: str) -> str:
+    """Read configuration from environment variables or Streamlit secrets."""
+    value = os.getenv(name, "").strip()
+    if value:
+        return value
+
+    try:
+        return str(st.secrets.get(name, "")).strip()
+    except FileNotFoundError:
+        return ""
+
+
 def main() -> None:
     load_dotenv(Path(__file__).with_name(".env"))
     st.set_page_config(page_title="AI Playground", page_icon="💬", layout="wide")
@@ -61,8 +76,8 @@ def main() -> None:
     if st.session_state.pop("clear_user_prompt", False):
         st.session_state.user_prompt = ""
 
-    api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    configured_model = os.getenv("OPENROUTER_MODEL", "").strip()
+    api_key = get_setting("OPENROUTER_API_KEY")
+    configured_model = get_setting("OPENROUTER_MODEL")
     client = OpenAI(api_key=api_key, base_url=OPENROUTER_BASE_URL) if api_key else None
     available_models: list[str] = []
     model_error: Exception | None = None
@@ -135,7 +150,10 @@ def main() -> None:
             )
 
         if not api_key:
-            st.warning("Add your OpenRouter key to the .env file to load models and chat.")
+            st.warning(
+                "Add OPENROUTER_API_KEY to your local .env file or Streamlit Cloud "
+                "Secrets to load models and chat."
+            )
         elif model_error is not None:
             st.error(api_error_message(model_error))
         elif not available_models:
@@ -182,7 +200,10 @@ def main() -> None:
             st.error("Please enter a prompt before generating a response.")
             return
         if not api_key or client is None:
-            st.error("Missing API key. Add OPENROUTER_API_KEY to the project's .env file.")
+            st.error(
+                "Missing API key. Add OPENROUTER_API_KEY to your local .env file "
+                "or Streamlit Cloud Secrets."
+            )
             return
         if model_error is not None:
             st.error(api_error_message(model_error))
