@@ -143,6 +143,7 @@ def main() -> None:
 
     st.title("AI Playground")
     st.caption("Explore how LLM settings change the way an AI responds.")
+    st.caption("Built by Ved Bhat")
     st.subheader("System Prompt")
     system_prompt = st.text_area(
         "Set the assistant's behavior",
